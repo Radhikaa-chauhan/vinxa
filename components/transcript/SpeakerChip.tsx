@@ -22,7 +22,7 @@ export function SpeakerChip({
   const [saving, setSaving] = useState(false);
 
   const label = speaker?.displayName ?? fallbackLabel;
-  const color = speaker?.color ?? "#818cf8";
+  const color = speaker?.color ?? "#d4d4d8";
 
   async function save() {
     if (!speaker || !onRename || !draft.trim()) {
@@ -40,7 +40,7 @@ export function SpeakerChip({
 
   if (editing && speaker) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-1.5 py-0.5">
+      <span className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-900 px-1.5 py-0.5">
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -48,14 +48,14 @@ export function SpeakerChip({
             if (e.key === "Enter") void save();
             if (e.key === "Escape") setEditing(false);
           }}
-          className="w-28 bg-transparent text-xs text-slate-100 focus:outline-none"
+          className="w-28 bg-transparent text-xs text-zinc-100 focus:outline-none"
           autoFocus
         />
         <button
           type="button"
           disabled={saving}
           onClick={() => void save()}
-          className="text-emerald-400 hover:text-emerald-300"
+          className="text-zinc-400 hover:text-zinc-300"
           aria-label="Save speaker name"
         >
           <Check className="h-3.5 w-3.5" />
@@ -63,7 +63,7 @@ export function SpeakerChip({
         <button
           type="button"
           onClick={() => setEditing(false)}
-          className="text-slate-400 hover:text-slate-200"
+          className="text-zinc-400 hover:text-zinc-200"
           aria-label="Cancel rename"
         >
           <X className="h-3.5 w-3.5" />
@@ -73,9 +73,9 @@ export function SpeakerChip({
   }
 
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-950/80 px-2.5 py-0.5 text-xs font-medium text-slate-200">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-950/80 px-2.5 py-0.5 text-xs font-medium text-zinc-200">
       <span
-        className="h-2 w-2 rounded-full shrink-0"
+        className="h-2 w-2 rounded-full shrink-0 grayscale"
         style={{ backgroundColor: color }}
       />
       <span>{label}</span>
@@ -86,7 +86,7 @@ export function SpeakerChip({
             setDraft(speaker.displayName);
             setEditing(true);
           }}
-          className="text-slate-500 hover:text-slate-200 transition-colors"
+          className="text-zinc-500 hover:text-zinc-200 transition-colors"
           title="Rename speaker"
         >
           <Pencil className="h-3 w-3" />

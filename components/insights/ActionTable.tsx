@@ -58,9 +58,9 @@ export function ActionTable({
 
   return (
     <Card>
-      <CardHeader className="border-b border-slate-800/80 pb-4">
+      <CardHeader className="border-b border-zinc-800/80 pb-4">
         <CardTitle className="flex items-center gap-2 text-base">
-          <CheckSquare className="h-4 w-4 text-amber-400" />
+          <CheckSquare className="h-4 w-4 text-zinc-400" />
           Action Items ({items.length})
         </CardTitle>
         <CardDescription>
@@ -71,7 +71,7 @@ export function ActionTable({
 
       <CardContent className="pt-4 space-y-2.5">
         {items.length === 0 ? (
-          <p className="text-sm text-slate-400 py-4 text-center">
+          <p className="text-sm text-zinc-400 py-4 text-center">
             No action items extracted yet.
           </p>
         ) : (
@@ -82,7 +82,7 @@ export function ActionTable({
             return (
               <div
                 key={item.id}
-                className="rounded-lg border border-slate-800 bg-slate-950/60 p-3.5 space-y-2"
+                className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-3.5 space-y-2"
               >
                 {isEditing ? (
                   <div className="space-y-2">
@@ -90,27 +90,27 @@ export function ActionTable({
                       value={draftTask}
                       onChange={(e) => setDraftTask(e.target.value)}
                       placeholder="Task description"
-                      className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm text-slate-100"
+                      className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-sm text-zinc-100"
                     />
                     <div className="grid gap-2 sm:grid-cols-2">
                       <input
                         value={draftOwner}
                         onChange={(e) => setDraftOwner(e.target.value)}
                         placeholder="Owner (optional)"
-                        className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100"
+                        className="rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100"
                       />
                       <input
                         value={draftDeadline}
                         onChange={(e) => setDraftDeadline(e.target.value)}
                         placeholder="Deadline (optional)"
-                        className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100"
+                        className="rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100"
                       />
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => void saveEdit(item.id)}
-                        className="inline-flex items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-500"
+                        className="inline-flex items-center gap-1 rounded bg-zinc-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-zinc-500"
                       >
                         <Check className="h-3.5 w-3.5" />
                         Save
@@ -118,7 +118,7 @@ export function ActionTable({
                       <button
                         type="button"
                         onClick={() => setEditingId(null)}
-                        className="inline-flex items-center gap-1 rounded border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800"
+                        className="inline-flex items-center gap-1 rounded border border-zinc-700 px-2.5 py-1 text-xs text-zinc-300 hover:bg-zinc-800"
                       >
                         <X className="h-3.5 w-3.5" />
                         Cancel
@@ -135,11 +135,11 @@ export function ActionTable({
                             status: isDone ? "OPEN" : "DONE",
                           })
                         }
-                        className="mt-0.5 text-slate-400 hover:text-indigo-400"
+                        className="mt-0.5 text-zinc-400 hover:text-zinc-400"
                         aria-label={isDone ? "Reopen task" : "Mark task done"}
                       >
                         {isDone ? (
-                          <CheckSquare className="h-4 w-4 text-emerald-400" />
+                          <CheckSquare className="h-4 w-4 text-zinc-400" />
                         ) : (
                           <Square className="h-4 w-4" />
                         )}
@@ -149,13 +149,13 @@ export function ActionTable({
                         <p
                           className={`text-sm ${
                             isDone
-                              ? "line-through text-slate-500"
-                              : "text-slate-100"
+                              ? "line-through text-zinc-500"
+                              : "text-zinc-100"
                           }`}
                         >
                           {item.task}
                         </p>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
                           <Badge variant={isDone ? "success" : "warning"}>
                             {item.status}
                           </Badge>
@@ -169,7 +169,7 @@ export function ActionTable({
                       <button
                         type="button"
                         onClick={() => startEdit(item)}
-                        className="rounded-md border border-slate-800 p-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800"
+                        className="rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800"
                         title="Edit action item"
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -179,7 +179,7 @@ export function ActionTable({
                         onClick={() =>
                           onJumpToSegment(item.segmentId, item.timestampMs)
                         }
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-700 px-2 py-1 text-xs text-indigo-300 hover:bg-slate-800"
+                        className="inline-flex items-center gap-1 rounded-md border border-zinc-700 px-2 py-1 text-xs text-zinc-300 hover:bg-zinc-800"
                       >
                         {formatTimestampMs(item.timestampMs)}
                         <ArrowUpRight className="h-3 w-3" />

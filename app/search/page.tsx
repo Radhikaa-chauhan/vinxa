@@ -59,7 +59,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           <h1 className="text-2xl font-bold tracking-tight">
             Meeting Memory, Search & RAG Chat
           </h1>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-zinc-400">
             Search across meeting memory by meaning and ask grounded questions
             with verifiable transcript citations.
           </p>

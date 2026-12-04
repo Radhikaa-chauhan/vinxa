@@ -113,12 +113,11 @@ export default function NewSessionPage() {
 
   return (
     <AppShell supabaseConfigured>
-      <div className="mx-auto max-w-2xl space-y-6">
+      <div className="mx-auto max-w-2xl space-y-8">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            New Listening Session
-          </h1>
-          <p className="text-sm text-slate-400">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">New session</p>
+          <h1 className="text-4xl font-semibold tracking-[-0.04em]">Capture a conversation</h1>
+          <p className="mt-2 text-sm leading-relaxed text-zinc-400">
             Start a live listening session or upload an existing recording,
             gated by participant consent.
           </p>
@@ -130,11 +129,11 @@ export default function NewSessionPage() {
               <div>
                 <CardTitle className="flex items-center gap-2">
                   {mode === "live" ? (
-                    <Mic className="h-5 w-5 text-indigo-400" />
+                    <Mic className="h-5 w-5 text-zinc-400" />
                   ) : (
-                    <Upload className="h-5 w-5 text-indigo-400" />
+                    <Upload className="h-5 w-5 text-zinc-400" />
                   )}
-                  Session Setup & Consent Gate
+                  Session details
                 </CardTitle>
                 <CardDescription className="mt-1">
                   VINXA works alongside Google Meet, Zoom, Teams, Discord, or
@@ -142,14 +141,14 @@ export default function NewSessionPage() {
                 </CardDescription>
               </div>
 
-              <div className="flex rounded-lg border border-slate-700 bg-slate-950 p-0.5 text-xs">
+              <div className="flex rounded-lg border border-zinc-700 bg-zinc-950 p-0.5 text-xs">
                 <button
                   type="button"
                   onClick={() => setMode("live")}
                   className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition-colors ${
                     mode === "live"
-                      ? "bg-slate-800 text-white"
-                      : "text-slate-400 hover:text-slate-200"
+                      ? "bg-zinc-100 text-zinc-950"
+                      : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
                   <Mic className="h-3.5 w-3.5" />
@@ -160,8 +159,8 @@ export default function NewSessionPage() {
                   onClick={() => setMode("upload")}
                   className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition-colors ${
                     mode === "upload"
-                      ? "bg-slate-800 text-white"
-                      : "text-slate-400 hover:text-slate-200"
+                      ? "bg-zinc-100 text-zinc-950"
+                      : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
                   <Upload className="h-3.5 w-3.5" />
@@ -191,7 +190,7 @@ export default function NewSessionPage() {
                     id="type"
                     value={type}
                     onChange={(e) => setType(e.target.value as SessionType)}
-                    className="flex h-10 w-full rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    className="flex h-10 w-full rounded-lg border border-zinc-700 bg-zinc-950/80 px-3 py-2 text-sm text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500"
                   >
                     {SESSION_TYPES.map((t) => (
                       <option key={t.value} value={t.value}>
@@ -207,7 +206,7 @@ export default function NewSessionPage() {
                     id="language"
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
-                    className="flex h-10 w-full rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    className="flex h-10 w-full rounded-lg border border-zinc-700 bg-zinc-950/80 px-3 py-2 text-sm text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500"
                   >
                     {LANGUAGES.map((lang) => (
                       <option key={lang.value} value={lang.value}>
@@ -240,7 +239,7 @@ export default function NewSessionPage() {
               />
 
               {error && (
-                <p className="text-sm text-rose-400" role="alert">
+                <p className="text-sm text-zinc-400" role="alert">
                   {error}
                 </p>
               )}

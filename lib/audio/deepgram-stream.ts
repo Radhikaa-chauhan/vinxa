@@ -26,6 +26,8 @@ interface DeepgramWord {
 
 interface DeepgramResultMessage {
   type?: string;
+  message?: string;
+  description?: string;
   is_final?: boolean;
   start?: number;
   duration?: number;
@@ -103,8 +105,9 @@ export class StreamingSttClient {
     this.reconnectAttempts = 0;
 
     if (credentials.provider === "mock") {
-      this.callbacks.onStatusChange("connected");
-      return;
+      throw new Error(
+        "Live transcription is unavailable because STT is using mock mode. Configure a valid Deepgram STT_API_KEY and restart the server."
+      );
     }
 
     await this.openSocket(credentials);
@@ -137,6 +140,10 @@ export class StreamingSttClient {
         if (typeof event.data !== "string") return;
         try {
           const payload = JSON.parse(event.data) as DeepgramResultMessage;
+          if (payload.type === "Error") {
+            this.callbacks.onError(payload.message || payload.description || "Deepgram rejected the audio stream.");
+            return;
+          }
           const alt = payload.channel?.alternatives?.[0];
           const text = alt?.transcript?.trim() ?? "";
           if (!text) return;
@@ -163,6 +170,7 @@ export class StreamingSttClient {
       };
 
       socket.onerror = () => {
+        this.callbacks.onError("Live transcription WebSocket error. Check browser console and network access to api.deepgram.com.");
         if (!settled) {
           settled = true;
           reject(
@@ -179,6 +187,10 @@ export class StreamingSttClient {
           this.callbacks.onStatusChange("closed");
           return;
         }
+        if (!settled) {
+          settled = true;
+          reject(new Error("Deepgram closed the live transcription connection before it was ready."));
+        }
         void this.tryReconnect();
       };
     });
@@ -190,6 +202,7 @@ export class StreamingSttClient {
     }
 
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      // MediaRecorder emits WebM/Opus chunks; Deepgram must be told their encoding.
       this.ws.send(chunk);
       return;
     }

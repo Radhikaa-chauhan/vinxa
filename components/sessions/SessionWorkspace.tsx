@@ -20,6 +20,7 @@ import { DecisionList } from "@/components/insights/DecisionList";
 import { ActionTable } from "@/components/insights/ActionTable";
 import { TopicTimeline } from "@/components/insights/TopicTimeline";
 import { useRecorder } from "@/hooks/useRecorder";
+import { formatDateTime } from "@/lib/utils";
 import type { AudioSourceMode } from "@/lib/audio/capture";
 import { useLiveSessionStore } from "@/stores/useLiveSessionStore";
 import type {
@@ -77,7 +78,6 @@ export function SessionWorkspace({
   const reset = useLiveSessionStore((s) => s.reset);
   const recordingState = useLiveSessionStore((s) => s.recordingState);
   const sttStatus = useLiveSessionStore((s) => s.sttStatus);
-  const audioLevel = useLiveSessionStore((s) => s.audioLevel);
   const autoScroll = useLiveSessionStore((s) => s.autoScroll);
   const setAutoScroll = useLiveSessionStore((s) => s.setAutoScroll);
   const error = useLiveSessionStore((s) => s.error);
@@ -323,10 +323,10 @@ export function SessionWorkspace({
               {session.type.replace("_", " ")}
             </Badge>
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-400">
             <span className="flex items-center gap-1">
               <Calendar className="h-3.5 w-3.5" />
-              {new Date(session.startedAt).toLocaleString()}
+              {formatDateTime(session.startedAt)}
             </span>
             <span className="flex items-center gap-1">
               <Globe className="h-3.5 w-3.5" />
@@ -353,7 +353,7 @@ export function SessionWorkspace({
             size="sm"
             onClick={() => void handleDeleteSession()}
             disabled={deletingSession}
-            className="text-rose-400 hover:text-rose-300 hover:bg-rose-950/40"
+            className="text-zinc-400 hover:text-zinc-300 hover:bg-zinc-950/40"
           >
             <Trash2 className="h-3.5 w-3.5" />
             {deletingSession ? "Deleting..." : "Delete"}
@@ -362,8 +362,8 @@ export function SessionWorkspace({
       </div>
 
       {sessionStatus === "PROCESSING" && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4 text-sm text-indigo-200">
-          <Loader2 className="h-4 w-4 animate-spin text-indigo-400" />
+        <div className="flex items-center gap-2.5 rounded-xl border border-zinc-500/30 bg-zinc-500/10 p-4 text-sm text-zinc-200">
+          <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
           <span>
             Generating AI summary, decisions, action items, and topics...
           </span>
@@ -373,9 +373,9 @@ export function SessionWorkspace({
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-200"
+          className="flex items-start gap-2.5 rounded-xl border border-zinc-500/40 bg-zinc-500/10 p-4 text-sm text-zinc-200"
         >
-          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-rose-400" />
+          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-zinc-400" />
           <span>{error}</span>
         </div>
       )}
@@ -384,7 +384,6 @@ export function SessionWorkspace({
         sessionStatus={sessionStatus}
         recordingState={recordingState}
         sttStatus={sttStatus}
-        audioLevel={audioLevel}
         sourceMode={sourceMode}
         onSourceModeChange={setSourceMode}
         onStart={() => void recorder.start(sourceMode)}

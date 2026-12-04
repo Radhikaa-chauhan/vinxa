@@ -19,9 +19,9 @@ interface TopicTimelineProps {
 export function TopicTimeline({ topics, onJumpToTime }: TopicTimelineProps) {
   return (
     <Card>
-      <CardHeader className="border-b border-slate-800/80 pb-4">
+      <CardHeader className="border-b border-zinc-800/80 pb-4">
         <CardTitle className="flex items-center gap-2 text-base">
-          <ListTree className="h-4 w-4 text-sky-400" />
+          <ListTree className="h-4 w-4 text-zinc-400" />
           Topics ({topics.length})
         </CardTitle>
         <CardDescription>
@@ -31,7 +31,7 @@ export function TopicTimeline({ topics, onJumpToTime }: TopicTimelineProps) {
 
       <CardContent className="pt-4">
         {topics.length === 0 ? (
-          <p className="text-sm text-slate-400 py-4 text-center">
+          <p className="text-sm text-zinc-400 py-4 text-center">
             No topic sections detected yet.
           </p>
         ) : (
@@ -41,13 +41,13 @@ export function TopicTimeline({ topics, onJumpToTime }: TopicTimelineProps) {
                 key={topic.id}
                 type="button"
                 onClick={() => onJumpToTime(topic.startMs)}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-left text-xs hover:border-indigo-500/50 hover:bg-slate-900 transition-colors"
+                className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-left text-xs hover:border-zinc-500/50 hover:bg-zinc-900 transition-colors"
               >
-                <span className="font-mono text-indigo-300">
+                <span className="font-mono text-zinc-300">
                   {formatTimestampMs(topic.startMs)}–
                   {formatTimestampMs(topic.endMs)}
                 </span>
-                <span className="font-medium text-slate-200">{topic.title}</span>
+                <span className="font-medium text-zinc-200">{topic.title}</span>
               </button>
             ))}
           </div>

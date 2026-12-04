@@ -4,7 +4,7 @@ import type {
   SttProvider,
 } from "./types";
 
-const TOKEN_TTL_SECONDS = 300;
+const TOKEN_TTL_SECONDS = 3600;
 
 /**
  * Deepgram live streaming STT adapter supporting Nova-3 multilingual (English/Hindi/Hinglish),
@@ -45,7 +45,7 @@ export class DeepgramSttProvider implements SttProvider {
       }
     }
 
-    if (!token) {
+    if (!response.ok || !token) {
       throw new Error(
         `Deepgram temporary token grant failed (${response.status}). Check STT_API_KEY permissions.`
       );

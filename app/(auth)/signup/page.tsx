@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Sparkles, AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/auth/supabase-browser";
 import { Button } from "@/components/ui/button";
 import {
@@ -66,14 +66,11 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-2">
-          <Link href="/" className="flex items-center gap-2 w-fit">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
-              <Sparkles className="h-4 w-4" />
-            </div>
-            <span className="text-lg font-bold">VINXA</span>
+          <Link href="/" className="w-fit text-xl font-black tracking-[-0.06em] text-white">
+            VINXA<span className="text-zinc-500">.</span>
           </Link>
           <CardTitle className="pt-2">Create your VINXA account</CardTitle>
           <CardDescription>
@@ -82,7 +79,7 @@ export default function SignupPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           {!supabase && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+            <div className="flex items-start gap-2.5 rounded-lg border border-zinc-500/30 bg-zinc-500/10 p-3 text-xs text-zinc-200">
               <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
               <div>
                 Supabase credentials are not configured yet. Add them to{" "}
@@ -130,12 +127,12 @@ export default function SignupPage() {
             </div>
 
             {error && (
-              <p className="text-sm text-rose-400" role="alert">
+              <p className="text-sm text-zinc-400" role="alert">
                 {error}
               </p>
             )}
             {message && (
-              <p className="text-sm text-emerald-400" role="status">
+              <p className="text-sm text-zinc-400" role="status">
                 {message}
               </p>
             )}
@@ -145,11 +142,11 @@ export default function SignupPage() {
             </Button>
           </form>
 
-          <div className="text-center text-sm text-slate-400">
+          <div className="text-center text-sm text-zinc-400">
             Already have an account?{" "}
             <Link
               href="/login"
-              className="text-indigo-400 hover:underline underline-offset-4"
+              className="text-zinc-400 hover:underline underline-offset-4"
             >
               Sign in
             </Link>

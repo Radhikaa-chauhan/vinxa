@@ -6,7 +6,6 @@ import {
   Lock,
   Mic,
   Search,
-  Sparkles,
   AlertCircle,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -51,17 +50,11 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800/80">
+    <div className="min-h-screen text-zinc-100">
+      <header className="border-b border-zinc-800/80">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
-              <Sparkles className="h-4 w-4" />
-            </div>
-            <span className="text-lg font-bold tracking-tight">VINXA</span>
-            <Badge variant="outline" className="ml-2">
-              Phase 0 Foundation
-            </Badge>
+            <span className="text-xl font-black tracking-[-0.06em] text-white">VINXA<span className="text-zinc-500">.</span></span>
           </div>
           <div className="flex items-center gap-3">
             <Link href="/login">
@@ -79,13 +72,13 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 space-y-16">
+      <main className="mx-auto max-w-6xl px-4 py-20 sm:px-6 space-y-20">
         <section className="max-w-3xl space-y-6">
-          <Badge>Intelligent Conversation Layer</Badge>
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-white">
+          <Badge>YOUR MEETINGS, MADE USEFUL</Badge>
+          <h1 className="text-5xl font-semibold tracking-[-0.045em] leading-[1.08] sm:text-6xl text-white">
             Turn spoken meetings into structured, searchable memory.
           </h1>
-          <p className="text-lg text-slate-400 leading-relaxed">
+          <p className="text-lg text-zinc-400 leading-relaxed">
             VINXA works alongside Google Meet, Zoom, Microsoft Teams, Discord,
             and in-person discussions to capture audio with consent, transcribe
             in real time with speaker labels, extract decisions and action
@@ -109,7 +102,7 @@ export default function HomePage() {
         <section className="grid gap-6 md:grid-cols-3">
           <Card>
             <CardHeader>
-              <Mic className="h-5 w-5 text-indigo-400 mb-2" />
+              <Mic className="h-5 w-5 text-zinc-400 mb-2" />
               <CardTitle>Real-Time STT & Diarization</CardTitle>
               <CardDescription>
                 Live streaming transcription for English, Hindi, and Hinglish
@@ -120,7 +113,7 @@ export default function HomePage() {
 
           <Card>
             <CardHeader>
-              <Database className="h-5 w-5 text-emerald-400 mb-2" />
+              <Database className="h-5 w-5 text-zinc-400 mb-2" />
               <CardTitle>Evidence-Backed Intelligence</CardTitle>
               <CardDescription>
                 Summaries, decisions, action items, and topics linked directly
@@ -131,7 +124,7 @@ export default function HomePage() {
 
           <Card>
             <CardHeader>
-              <Search className="h-5 w-5 text-amber-400 mb-2" />
+              <Search className="h-5 w-5 text-zinc-400 mb-2" />
               <CardTitle>Semantic Memory & RAG Chat</CardTitle>
               <CardDescription>
                 pgvector semantic search and grounded Q&A across all your past
@@ -147,16 +140,16 @@ export default function HomePage() {
               <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div>
                   <CardTitle className="flex items-center gap-2">
-                    <Lock className="h-4 w-4 text-indigo-400" />
+                    <Lock className="h-4 w-4 text-zinc-400" />
                     Environment & Provider Readiness
                   </CardTitle>
                   <CardDescription className="mt-1">
-                    Configure keys in <code className="text-slate-200">.env.local</code>{" "}
-                    using <code className="text-slate-200">.env.example</code>. Live
+                    Configure keys in <code className="text-zinc-200">.env.local</code>{" "}
+                    using <code className="text-zinc-200">.env.example</code>. Live
                     health endpoint:{" "}
                     <Link
                       href="/api/health"
-                      className="text-indigo-400 underline underline-offset-4"
+                      className="text-zinc-400 underline underline-offset-4"
                     >
                       /api/health
                     </Link>
@@ -168,13 +161,13 @@ export default function HomePage() {
               {checks.map((item) => (
                 <div
                   key={item.name}
-                  className="flex items-start justify-between rounded-lg border border-slate-800 bg-slate-950/60 p-4"
+                  className="flex items-start justify-between rounded-lg border border-zinc-800 bg-zinc-950/60 p-4"
                 >
                   <div className="space-y-1">
-                    <div className="text-sm font-medium text-slate-200">
+                    <div className="text-sm font-medium text-zinc-200">
                       {item.name}
                     </div>
-                    <div className="text-xs text-slate-400">{item.hint}</div>
+                    <div className="text-xs text-zinc-400">{item.hint}</div>
                   </div>
                   {item.ready ? (
                     <Badge variant="success" className="gap-1 shrink-0">

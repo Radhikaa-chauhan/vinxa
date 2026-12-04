@@ -26,9 +26,9 @@ export function DecisionList({
 
   return (
     <Card>
-      <CardHeader className="border-b border-slate-800/80 pb-4">
+      <CardHeader className="border-b border-zinc-800/80 pb-4">
         <CardTitle className="flex items-center gap-2 text-base">
-          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+          <CheckCircle2 className="h-4 w-4 text-zinc-400" />
           Decisions ({decisions.length})
         </CardTitle>
         <CardDescription>
@@ -38,18 +38,18 @@ export function DecisionList({
 
       <CardContent className="pt-4 space-y-2.5">
         {decisions.length === 0 ? (
-          <p className="text-sm text-slate-400 py-4 text-center">
+          <p className="text-sm text-zinc-400 py-4 text-center">
             No explicit decisions extracted yet.
           </p>
         ) : (
           decisions.map((decision) => (
             <div
               key={decision.id}
-              className="flex items-start justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-3.5"
+              className="flex items-start justify-between gap-3 rounded-lg border border-zinc-800 bg-zinc-950/60 p-3.5"
             >
               <div className="space-y-1">
-                <p className="text-sm text-slate-100">{decision.text}</p>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                <p className="text-sm text-zinc-100">{decision.text}</p>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
                   {decision.speakerId && speakerMap.has(decision.speakerId) && (
                     <span>By {speakerMap.get(decision.speakerId)}</span>
                   )}
@@ -64,7 +64,7 @@ export function DecisionList({
                 onClick={() =>
                   onJumpToSegment(decision.segmentId, decision.timestampMs)
                 }
-                className="inline-flex items-center gap-1 rounded-md border border-slate-700 px-2 py-1 text-xs text-indigo-300 hover:bg-slate-800 shrink-0"
+                className="inline-flex items-center gap-1 rounded-md border border-zinc-700 px-2 py-1 text-xs text-zinc-300 hover:bg-zinc-800 shrink-0"
               >
                 Source
                 <ArrowUpRight className="h-3 w-3" />

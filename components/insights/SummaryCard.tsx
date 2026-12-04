@@ -24,10 +24,10 @@ export function SummaryCard({
 }: SummaryCardProps) {
   return (
     <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-4 border-b border-slate-800/80 pb-4">
+      <CardHeader className="flex flex-row items-start justify-between gap-4 border-b border-zinc-800/80 pb-4">
         <div>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Sparkles className="h-4 w-4 text-indigo-400" />
+            <Sparkles className="h-4 w-4 text-zinc-400" />
             AI Meeting Summary
           </CardTitle>
           <CardDescription className="mt-1">
@@ -51,7 +51,7 @@ export function SummaryCard({
 
       <CardContent className="pt-5 space-y-5">
         {!summary ? (
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-zinc-400">
             {processing
               ? "Generating executive and detailed summaries..."
               : "End the session or click Regenerate to generate summaries."}
@@ -59,10 +59,10 @@ export function SummaryCard({
         ) : (
           <>
             <div className="space-y-2">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
                 Executive Summary
               </h4>
-              <ul className="space-y-1.5 text-sm text-slate-200 list-disc pl-5">
+              <ul className="space-y-1.5 text-sm text-zinc-200 list-disc pl-5">
                 {summary.executive.map((point, idx) => (
                   <li key={idx}>{point}</li>
                 ))}
@@ -70,10 +70,10 @@ export function SummaryCard({
             </div>
 
             <div className="space-y-2">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
                 Detailed Summary
               </h4>
-              <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-line">
+              <p className="text-sm text-zinc-300 leading-relaxed whitespace-pre-line">
                 {summary.detailed}
               </p>
             </div>

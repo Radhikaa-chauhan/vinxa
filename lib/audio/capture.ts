@@ -26,6 +26,8 @@ export class AudioCaptureController {
   private micRecorder: MediaRecorder | null = null;
   private tabRecorder: MediaRecorder | null = null;
   private levelRafId: number | null = null;
+  private lastLevelUpdate = 0;
+  private lastLevel = -1;
   private isPaused = false;
   private callbacks: AudioCaptureCallbacks;
 
@@ -58,18 +60,28 @@ export class AudioCaptureController {
 
     let hasTabAudio = false;
 
+    if (mode === "mic+tab" && !navigator.mediaDevices.getDisplayMedia) {
+      this.micStream.getTracks().forEach((track) => track.stop());
+      this.micStream = null;
+      throw new Error("This browser cannot share tab audio. Use a browser that supports tab audio sharing.");
+    }
+
     if (mode === "mic+tab" && navigator.mediaDevices.getDisplayMedia) {
       try {
         this.tabStream = await navigator.mediaDevices.getDisplayMedia({
           video: true,
           audio: true,
         });
-        // Stop video tracks immediately; VINXA only needs audio.
-        this.tabStream.getVideoTracks().forEach((t) => t.stop());
         hasTabAudio = this.tabStream.getAudioTracks().length > 0;
-      } catch {
-        // If user cancels tab share, continue gracefully with microphone only.
-        this.tabStream = null;
+        if (!hasTabAudio) {
+          this.tabStream.getTracks().forEach((track) => track.stop());
+          this.tabStream = null;
+          throw new Error("No tab audio was shared. Select a browser tab and enable Share tab audio.");
+        }
+      } catch (error) {
+        this.micStream.getTracks().forEach((track) => track.stop());
+        this.micStream = null;
+        throw error instanceof Error ? error : new Error("Tab sharing was cancelled.");
       }
     }
 
@@ -101,7 +113,6 @@ export class AudioCaptureController {
     };
 
     this.isPaused = false;
-    this.micRecorder.start(250);
 
     if (hasTabAudio && this.tabStream) {
       const tabAudioOnly = new MediaStream(this.tabStream.getAudioTracks());
@@ -117,11 +128,16 @@ export class AudioCaptureController {
       this.tabRecorder.onerror = () => {
         this.callbacks.onError("Meeting tab audio recorder encountered an error.");
       };
-      this.tabRecorder.start(250);
     }
 
-    this.startLevelMeter();
     return { hasTabAudio };
+  }
+
+  beginStreaming(): void {
+    if (!this.micRecorder) throw new Error("Microphone capture is not ready.");
+    this.micRecorder.start(250);
+    this.tabRecorder?.start(250);
+    this.startLevelMeter();
   }
 
   pause(): void {
@@ -192,7 +208,12 @@ export class AudioCaptureController {
         }
         const rms = Math.sqrt(sum / data.length);
         const level = Math.min(100, Math.round(rms * 240));
-        this.callbacks.onLevel(level);
+        const now = performance.now();
+        if (now - this.lastLevelUpdate >= 100 && level !== this.lastLevel) {
+          this.lastLevelUpdate = now;
+          this.lastLevel = level;
+          this.callbacks.onLevel(level);
+        }
       }
       this.levelRafId = requestAnimationFrame(tick);
     };

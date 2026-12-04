@@ -25,10 +25,10 @@ export function RollingSummaryCard({
 }: RollingSummaryCardProps) {
   return (
     <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-3 border-b border-slate-800/80 pb-4">
+      <CardHeader className="flex flex-row items-start justify-between gap-3 border-b border-zinc-800/80 pb-4">
         <div>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Radio className="h-4 w-4 text-rose-400" />
+            <Radio className="h-4 w-4 text-zinc-400" />
             Live Rolling Summary
           </CardTitle>
           <CardDescription className="mt-1">
@@ -49,11 +49,11 @@ export function RollingSummaryCard({
       </CardHeader>
       <CardContent className="pt-4">
         {rollingSummary ? (
-          <p className="text-sm text-slate-300 whitespace-pre-line leading-relaxed">
+          <p className="text-sm text-zinc-300 whitespace-pre-line leading-relaxed">
             {rollingSummary}
           </p>
         ) : (
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-zinc-400">
             No rolling summary generated yet. Start listening or click Update
             once transcript segments appear.
           </p>
