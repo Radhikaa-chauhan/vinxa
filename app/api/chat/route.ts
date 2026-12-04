@@ -25,11 +25,11 @@ export async function GET(request: NextRequest) {
       userId: auth.user.id,
       sessionId,
     },
-    orderBy: { createdAt: "asc" },
+    orderBy: [{ createdAt: "desc" }, { role: "desc" }, { id: "desc" }],
     take: 50,
   });
 
-  return NextResponse.json({ messages });
+  return NextResponse.json({ messages: messages.reverse() });
 }
 
 export async function POST(request: NextRequest) {

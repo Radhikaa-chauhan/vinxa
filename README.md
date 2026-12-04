@@ -28,3 +28,17 @@ VINXA is an AI-powered conversation intelligence platform built with Next.js App
    ```bash
    npm run dev
    ```
+
+## Meeting and chat search
+
+Search and the chatbot use the same user-scoped retrieval. PostgreSQL full-text
+search finds saved transcript segments (including live sessions) and prior chat
+messages; pgvector retrieves related processed meeting excerpts, decisions, and
+action items. Apply [the search indexes](./prisma/sql/002_memory_search.sql)
+after database setup for faster keyword lookup. No content backfill is required.
+Use **Chats only** to search messages without calling the embedding provider.
+Meeting citations jump to the transcript; chat citations show the quoted message.
+
+Run `npm run test:rag` with a configured database to verify retrieval against
+synthetic records. Set `TEST_LIVE_RAG=1` to also verify answers and citations
+with the configured Gemini model (two test questions).
