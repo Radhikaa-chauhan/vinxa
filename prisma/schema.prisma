@@ -49,6 +49,18 @@ enum ProcessingJobStatus {
   FAILED
 }
 
+enum MeetingBotStatus {
+  SCHEDULED
+  JOINING
+  WAITING_FOR_ADMISSION
+  RECORDING
+  STOPPING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
 model User {
   id        String   @id @db.Uuid
   email     String   @unique
@@ -61,6 +73,7 @@ model User {
   chatMessages           ChatMessage[]
   processingJobs         ProcessingJob[]
   thinkNCollabConnection ThinkNCollabConnection?
+  meetingBotSessions    MeetingBotSession[]
 }
 
 model Session {
@@ -92,6 +105,8 @@ model Session {
   consentLogs    ConsentLog[]
   chatMessages   ChatMessage[]
   processingJobs ProcessingJob[]
+  meetingBotSession MeetingBotSession?
+  shareLink       ShareLink?
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([userId, status])
@@ -272,4 +287,52 @@ model ThinkNCollabConnection {
   updatedAt       DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model MeetingBotSession {
+  id              String          @id @default(cuid())
+  sessionId       String          @unique
+  userId          String          @db.Uuid
+  provider        String          @default("recall")
+  providerBotId   String?         @unique
+  meetingUrl      String
+  status          MeetingBotStatus @default(SCHEDULED)
+  botName         String
+  failureReason   String?
+  providerPayload Json?
+  recordingId     String?
+  recordingPath   String?
+  startedAt       DateTime?
+  joinedAt        DateTime?
+  endedAt         DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  events  MeetingBotEvent[]
+  @@index([userId, status])
+}
+
+model MeetingBotEvent {
+  id           String           @id
+  botSessionId String
+  eventType    String
+  payload      Json
+  createdAt    DateTime         @default(now())
+  botSession MeetingBotSession @relation(fields: [botSessionId], references: [id], onDelete: Cascade)
+  @@index([botSessionId, createdAt])
+}
+
+model ShareLink {
+  id        String   @id @default(cuid())
+  sessionId String   @unique
+  tokenHash String   @unique
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  revokedAt DateTime?
+  expiresAt DateTime?
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  @@index([tokenHash, enabled])
 }

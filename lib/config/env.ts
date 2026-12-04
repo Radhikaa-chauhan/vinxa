@@ -21,6 +21,11 @@ const serverEnvSchema = z.object({
   EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().optional().default(768),
 
   NEXT_PUBLIC_APP_URL: z.string().optional().default("http://localhost:3000"),
+  RECALL_API_KEY: z.string().optional().default(""),
+  RECALL_REGION: z.string().optional().default("us-west-2"),
+  RECALL_WORKSPACE_VERIFICATION_SECRET: z.string().optional().default(""),
+  RECALL_BOT_NAME: z.string().optional().default("VINXA AI Meeting Assistant"),
+  RECALL_REALTIME_TRANSCRIPT_URL: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

@@ -29,7 +29,7 @@ export function TranscriptPanel({
   onRenameSpeaker,
   highlightedSegmentId = null,
 }: TranscriptPanelProps) {
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const transcriptScrollRef = useRef<HTMLDivElement | null>(null);
   const [copied, setCopied] = useState(false);
 
   const speakerMap = new Map(speakers.map((sp) => [sp.id, sp]));
@@ -37,7 +37,10 @@ export function TranscriptPanel({
 
   useEffect(() => {
     if (autoScroll) {
-      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+      const container = transcriptScrollRef.current;
+      if (container) {
+        container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+      }
     }
   }, [segments.length, interim?.text, autoScroll]);
 
@@ -126,7 +129,8 @@ export function TranscriptPanel({
         )}
       </CardHeader>
 
-      <CardContent className="p-4 max-h-[540px] overflow-y-auto space-y-1">
+      <CardContent className="p-0">
+        <div ref={transcriptScrollRef} className="p-4 max-h-[540px] overflow-y-auto space-y-1">
         {segments.length === 0 && !interim ? (
           <div className="py-16 text-center text-sm text-zinc-400">
             Click <strong>Start Listening</strong> above to begin live
@@ -171,7 +175,7 @@ export function TranscriptPanel({
             )}
           </>
         )}
-        <div ref={bottomRef} />
+        </div>
       </CardContent>
     </Card>
   );

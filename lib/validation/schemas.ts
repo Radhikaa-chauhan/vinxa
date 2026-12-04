@@ -1,4 +1,8 @@
 import { z } from "zod";
+
+export const googleMeetUrlSchema = z.string().url().refine((value) => {
+  try { return new URL(value).hostname === "meet.google.com"; } catch { return false; }
+}, "Enter a valid Google Meet URL.");
 import { RECORDING_CONSENT_STATEMENT } from "@/types/vinxa";
 
 export const sessionTypeSchema = z.enum([

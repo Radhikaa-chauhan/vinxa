@@ -30,7 +30,7 @@ Return strictly valid JSON:
 
 export function hasVoiceAssignIntent(text: string): boolean {
   const wakeAndAssign =
-    /\b(?:vinxa|vinca|vinza|vinsa|vincent|wingsa)\b[\s,.:;-]*(?:you\s+)?(?:please\s+)?(?:assign|assigned|allocate|give|create\s+task)\b/i;
+    /\b(?:vinxa|vinca|vinza|vinsa|vinx|vin\s*x|vinka|winsa|wingsa|vincent)\b[\s,.:;-]*(?:you\s+)?(?:please\s+)?(?:assign|assigned|allocate|give|create\s+task)\b/i;
   const directAssignCommand =
     /\b(?:assign|assigned)\s+(?:this\s+|that\s+|a\s+|the\s+)?task\s+to\b/i;
   return wakeAndAssign.test(text) || directAssignCommand.test(text);

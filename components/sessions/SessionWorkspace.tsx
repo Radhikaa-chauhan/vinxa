@@ -281,15 +281,24 @@ export function SessionWorkspace({
     }
   }, [session.id]);
 
-  // Periodically update rolling summary every 2 minutes during live recording
+  // Generate the first rolling summary as soon as transcript data exists, then
+  // keep it current during the meeting.
   useEffect(() => {
     if (recordingState !== "recording") return;
+    const firstUpdate = setTimeout(() => {
+      if (useLiveSessionStore.getState().segments.length > 0) {
+        void handleUpdateRollingSummary();
+      }
+    }, 15000);
     const timer = setInterval(() => {
       if (useLiveSessionStore.getState().segments.length > 0) {
         void handleUpdateRollingSummary();
       }
-    }, 120_000);
-    return () => clearInterval(timer);
+    }, 60_000);
+    return () => {
+      clearTimeout(firstUpdate);
+      clearInterval(timer);
+    };
   }, [handleUpdateRollingSummary, recordingState]);
 
   async function handleDeleteSession() {

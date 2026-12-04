@@ -54,7 +54,7 @@ export function SummaryCard({
           <p className="text-sm text-zinc-400">
             {processing
               ? "Generating executive and detailed summaries..."
-              : "End the session or click Regenerate to generate summaries."}
+              : "The summary will be generated automatically when the session ends, or you can click Regenerate."}
           </p>
         ) : (
           <>
