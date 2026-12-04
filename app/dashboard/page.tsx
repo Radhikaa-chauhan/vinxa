@@ -22,47 +22,51 @@ import { Input } from "@/components/ui/input";
 import { getAuthenticatedUser } from "@/lib/auth/session";
 import { isDatabaseConfigured } from "@/lib/config/env";
 import { prisma } from "@/lib/db/prisma";
+import { formatDateTime } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const user = isDatabaseConfigured() ? await getAuthenticatedUser() : null;
 
-  const sessions = user
-    ? await prisma.session.findMany({
+  const [sessions, statRows] = user
+    ? await Promise.all([prisma.session.findMany({
         where: { userId: user.id },
         orderBy: { createdAt: "desc" },
         take: 10,
-        include: {
+        select: {
+          id: true,
+          title: true,
+          status: true,
+          type: true,
+          createdAt: true,
           _count: {
             select: {
               segments: true,
-              decisions: true,
-              actionItems: true,
             },
           },
         },
-      })
-    : [];
+      }), prisma.$queryRaw<Array<{
+        totalSessions: bigint;
+        totalDuration: bigint | null;
+        totalActions: bigint;
+        openActions: bigint;
+      }>>`
+        SELECT
+          (SELECT COUNT(*) FROM "Session" WHERE "userId" = ${user.id}::uuid) AS "totalSessions",
+          (SELECT SUM("durationSec") FROM "Session" WHERE "userId" = ${user.id}::uuid) AS "totalDuration",
+          (SELECT COUNT(*) FROM "ActionItem" a JOIN "Session" s ON s.id = a."sessionId" WHERE s."userId" = ${user.id}::uuid) AS "totalActions",
+          (SELECT COUNT(*) FROM "ActionItem" a JOIN "Session" s ON s.id = a."sessionId" WHERE s."userId" = ${user.id}::uuid AND a.status = 'OPEN') AS "openActions"
+      `])
+    : [[], []];
 
-  const [totalSessions, totalDurationAgg, totalActions, openActions] = user
-    ? await Promise.all([
-        prisma.session.count({ where: { userId: user.id } }),
-        prisma.session.aggregate({
-          where: { userId: user.id },
-          _sum: { durationSec: true },
-        }),
-        prisma.actionItem.count({
-          where: { session: { userId: user.id } },
-        }),
-        prisma.actionItem.count({
-          where: { session: { userId: user.id }, status: "OPEN" },
-        }),
-      ])
-    : [0, { _sum: { durationSec: 0 } }, 0, 0];
+  const totals = statRows[0];
+  const totalSessions = Number(totals?.totalSessions ?? 0);
+  const totalActions = Number(totals?.totalActions ?? 0);
+  const openActions = Number(totals?.openActions ?? 0);
 
   const hoursProcessed = (
-    (totalDurationAgg._sum.durationSec ?? 0) / 3600
+    Number(totals?.totalDuration ?? 0) / 3600
   ).toFixed(1);
 
   const stats = [
@@ -79,10 +83,11 @@ export default async function DashboardPage() {
   return (
     <AuthenticatedShell>
       <div className="space-y-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-6 border-b border-zinc-800 pb-7">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
-            <p className="text-sm text-slate-400">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">Workspace overview</p>
+            <h1 className="text-4xl font-semibold tracking-[-0.04em]">Your meetings</h1>
+            <p className="mt-2 text-sm text-zinc-400">
               Overview of your captured conversations, decisions, and open tasks.
             </p>
           </div>
@@ -109,13 +114,13 @@ export default async function DashboardPage() {
           {stats.map((stat) => {
             const Icon = stat.icon;
             return (
-              <Card key={stat.label}>
+              <Card key={stat.label} className="bg-zinc-900/50">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardDescription>{stat.label}</CardDescription>
-                  <Icon className="h-4 w-4 text-slate-400" />
+                  <Icon className="h-4 w-4 text-zinc-400" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{stat.value}</div>
+                  <div className="text-3xl font-semibold tracking-tight">{stat.value}</div>
                 </CardContent>
               </Card>
             );
@@ -132,7 +137,7 @@ export default async function DashboardPage() {
           </CardHeader>
           <CardContent>
             {!user ? (
-              <div className="py-10 text-center text-sm text-slate-400 space-y-3">
+              <div className="py-10 text-center text-sm text-zinc-400 space-y-3">
                 <p>Sign in to view and record your meeting sessions.</p>
                 <Link href="/login">
                   <Button variant="outline" size="sm">
@@ -141,7 +146,7 @@ export default async function DashboardPage() {
                 </Link>
               </div>
             ) : sessions.length === 0 ? (
-              <div className="py-10 text-center text-sm text-slate-400 space-y-3">
+              <div className="py-10 text-center text-sm text-zinc-400 space-y-3">
                 <p>No sessions recorded yet.</p>
                 <Link href="/sessions/new">
                   <Button size="sm">
@@ -151,16 +156,16 @@ export default async function DashboardPage() {
                 </Link>
               </div>
             ) : (
-              <div className="divide-y divide-slate-800/80">
+              <div className="divide-y divide-zinc-800/80">
                 {sessions.map((session) => (
                   <Link
                     key={session.id}
                     href={`/sessions/${session.id}`}
-                    className="flex flex-wrap items-center justify-between gap-4 py-4 px-2 rounded-lg hover:bg-slate-900/70 transition-colors"
+                    className="group flex flex-wrap items-center justify-between gap-4 rounded-xl px-4 py-5 transition-colors hover:bg-zinc-800/50"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2.5">
-                        <span className="font-medium text-slate-100">
+                        <span className="font-medium text-zinc-100">
                           {session.title}
                         </span>
                         <Badge
@@ -178,12 +183,12 @@ export default async function DashboardPage() {
                           {session.type.replace("_", " ")}
                         </Badge>
                       </div>
-                      <div className="text-xs text-slate-400">
-                        {new Date(session.createdAt).toLocaleString()} ·{" "}
+                      <div className="text-xs text-zinc-400">
+                        {formatDateTime(session.createdAt)} ·{" "}
                         {session._count.segments} segments
                       </div>
                     </div>
-                    <ArrowUpRight className="h-4 w-4 text-slate-500" />
+                    <ArrowUpRight className="h-4 w-4 text-zinc-500 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
                   </Link>
                 ))}
               </div>

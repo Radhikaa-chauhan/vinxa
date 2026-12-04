@@ -38,16 +38,16 @@ export default async function DecisionTimelinePage() {
           <h1 className="text-2xl font-bold tracking-tight">
             Decision Timeline
           </h1>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-zinc-400">
             Chronological record of confirmed decisions across all your
             meetings, linked to source transcripts.
           </p>
         </div>
 
         <Card>
-          <CardHeader className="border-b border-slate-800/80 pb-4">
+          <CardHeader className="border-b border-zinc-800/80 pb-4">
             <CardTitle className="flex items-center gap-2 text-base">
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+              <CheckCircle2 className="h-4 w-4 text-zinc-400" />
               All Decisions ({decisions.length})
             </CardTitle>
             <CardDescription>
@@ -56,7 +56,7 @@ export default async function DecisionTimelinePage() {
           </CardHeader>
           <CardContent className="pt-4">
             {decisions.length === 0 ? (
-              <p className="py-10 text-center text-sm text-slate-400">
+              <p className="py-10 text-center text-sm text-zinc-400">
                 No decisions recorded yet.
               </p>
             ) : (
@@ -71,13 +71,13 @@ export default async function DecisionTimelinePage() {
                     <Link
                       key={d.id}
                       href={href}
-                      className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-4 hover:border-indigo-500/50 hover:bg-slate-900/70 transition-colors"
+                      className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-zinc-800 bg-zinc-950/60 p-4 hover:border-zinc-500/50 hover:bg-zinc-900/70 transition-colors"
                     >
                       <div className="space-y-1.5">
-                        <p className="text-sm font-medium text-slate-100">
+                        <p className="text-sm font-medium text-zinc-100">
                           {d.text}
                         </p>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
                           <Badge variant="outline">{d.session.title}</Badge>
                           {d.speaker && <span>By {d.speaker.displayName}</span>}
                           <span className="flex items-center gap-1">
@@ -87,7 +87,7 @@ export default async function DecisionTimelinePage() {
                           </span>
                         </div>
                       </div>
-                      <ArrowUpRight className="h-4 w-4 text-indigo-300 shrink-0" />
+                      <ArrowUpRight className="h-4 w-4 text-zinc-300 shrink-0" />
                     </Link>
                   );
                 })}

@@ -55,9 +55,9 @@ export function DeleteAllDataCard() {
   }
 
   return (
-    <Card className="border-rose-900/50">
+    <Card className="border-zinc-900/50">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-rose-300">
+        <CardTitle className="flex items-center gap-2 text-zinc-300">
           <Trash2 className="h-4 w-4" />
           Permanent Data Deletion
         </CardTitle>
@@ -69,8 +69,8 @@ export function DeleteAllDataCard() {
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="flex items-start gap-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200">
-          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-rose-400" />
+        <div className="flex items-start gap-2.5 rounded-lg border border-zinc-500/30 bg-zinc-500/10 p-3 text-xs text-zinc-200">
+          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-zinc-400" />
           <span>
             This action is irreversible. Type <strong>DELETE</strong> below to
             confirm permanent removal of all your VINXA data.
@@ -94,12 +94,12 @@ export function DeleteAllDataCard() {
         </div>
 
         {error && (
-          <p className="text-sm text-rose-400" role="alert">
+          <p className="text-sm text-zinc-400" role="alert">
             {error}
           </p>
         )}
         {success && (
-          <p className="text-sm text-emerald-400" role="status">
+          <p className="text-sm text-zinc-400" role="status">
             {success}
           </p>
         )}

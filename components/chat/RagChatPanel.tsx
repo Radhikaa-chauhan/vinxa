@@ -110,11 +110,11 @@ export function RagChatPanel({
 
   return (
     <Card className="flex flex-col">
-      <CardHeader className="border-b border-slate-800/80 pb-4">
+      <CardHeader className="border-b border-zinc-800/80 pb-4">
         <div className="flex items-start justify-between gap-3">
           <div>
             <CardTitle className="flex items-center gap-2 text-base">
-              <MessageSquare className="h-4 w-4 text-emerald-400" />
+              <MessageSquare className="h-4 w-4 text-zinc-400" />
               Chat With Past Meetings (RAG)
             </CardTitle>
             <CardDescription className="mt-1">
@@ -137,7 +137,7 @@ export function RagChatPanel({
         <select
           value={sessionId}
           onChange={(e) => setSessionId(e.target.value)}
-          className="mt-2 h-9 w-full rounded-lg border border-slate-700 bg-slate-950/80 px-2.5 text-xs text-slate-200"
+          className="mt-2 h-9 w-full rounded-lg border border-zinc-700 bg-zinc-950/80 px-2.5 text-xs text-zinc-200"
         >
           <option value="">All meetings (cross-session memory)</option>
           {sessions.map((s) => (
@@ -151,9 +151,9 @@ export function RagChatPanel({
       <CardContent className="pt-4 flex flex-col gap-4">
         <div className="max-h-[380px] overflow-y-auto space-y-3 pr-1">
           {messages.length === 0 ? (
-            <div className="py-10 text-center text-xs text-slate-400 space-y-2">
+            <div className="py-10 text-center text-xs text-zinc-400 space-y-2">
               <p>Ask a question about your meetings, for example:</p>
-              <p className="text-slate-300">
+              <p className="text-zinc-300">
                 &ldquo;What deadlines were decided?&rdquo; or &ldquo;Who owns
                 the backend implementation?&rdquo;
               </p>
@@ -164,8 +164,8 @@ export function RagChatPanel({
                 key={msg.id}
                 className={`rounded-lg p-3 text-sm ${
                   msg.role === "USER"
-                    ? "ml-6 bg-indigo-600/20 border border-indigo-500/30 text-slate-100"
-                    : "mr-4 bg-slate-950/70 border border-slate-800 text-slate-200"
+                    ? "ml-6 bg-zinc-600/20 border border-zinc-500/30 text-zinc-100"
+                    : "mr-4 bg-zinc-950/70 border border-zinc-800 text-zinc-200"
                 }`}
               >
                 <p className="whitespace-pre-line leading-relaxed">
@@ -173,7 +173,7 @@ export function RagChatPanel({
                 </p>
 
                 {msg.citations && msg.citations.length > 0 && (
-                  <div className="mt-2.5 pt-2 border-t border-slate-800/80 flex flex-wrap gap-1.5">
+                  <div className="mt-2.5 pt-2 border-t border-zinc-800/80 flex flex-wrap gap-1.5">
                     {msg.citations.map((cit) => {
                       const href = `/sessions/${cit.sessionId}?${
                         cit.segmentId
@@ -184,7 +184,7 @@ export function RagChatPanel({
                         <Link
                           key={cit.chunkId}
                           href={href}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] text-indigo-300 hover:border-indigo-500"
+                          className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-[11px] text-zinc-300 hover:border-zinc-500"
                         >
                           <span>{cit.sessionTitle}</span>
                           <span className="font-mono">
@@ -202,7 +202,7 @@ export function RagChatPanel({
         </div>
 
         {error && (
-          <p className="text-xs text-rose-400" role="alert">
+          <p className="text-xs text-zinc-400" role="alert">
             {error}
           </p>
         )}

@@ -15,7 +15,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full antialiased dark">
-      <body className="min-h-full bg-slate-950 text-slate-100 font-sans">
+      <body className="min-h-full bg-zinc-950 text-zinc-100 font-sans">
         <QueryProvider>{children}</QueryProvider>
       </body>
     </html>

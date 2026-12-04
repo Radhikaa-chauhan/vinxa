@@ -17,7 +17,7 @@ export default function SettingsPage() {
           <h1 className="text-2xl font-bold tracking-tight">
             Privacy & Workspace Settings
           </h1>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-zinc-400">
             Manage recording preferences, consent records, and permanent data
             deletion.
           </p>
@@ -26,7 +26,7 @@ export default function SettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-indigo-400" />
+              <Shield className="h-4 w-4 text-zinc-400" />
               Data Ownership & Consent
             </CardTitle>
             <CardDescription>
@@ -34,7 +34,7 @@ export default function SettingsPage() {
               server-side ownership verification.
             </CardDescription>
           </CardHeader>
-          <CardContent className="text-sm text-slate-400">
+          <CardContent className="text-sm text-zinc-400">
             Consent logs are recorded per session prior to issuing temporary
             STT credentials or accepting uploaded audio.
           </CardContent>

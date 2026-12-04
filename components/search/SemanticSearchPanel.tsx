@@ -83,9 +83,9 @@ export function SemanticSearchPanel({
 
   return (
     <Card>
-      <CardHeader className="border-b border-slate-800/80 pb-4">
+      <CardHeader className="border-b border-zinc-800/80 pb-4">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Search className="h-4 w-4 text-indigo-400" />
+          <Search className="h-4 w-4 text-zinc-400" />
           Semantic Search
         </CardTitle>
         <CardDescription>
@@ -114,11 +114,11 @@ export function SemanticSearchPanel({
 
           <div className="grid gap-2 sm:grid-cols-3">
             <div className="flex items-center gap-1.5">
-              <Filter className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+              <Filter className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
               <select
                 value={sessionId}
                 onChange={(e) => setSessionId(e.target.value)}
-                className="h-9 w-full rounded-lg border border-slate-700 bg-slate-950/80 px-2.5 text-xs text-slate-200"
+                className="h-9 w-full rounded-lg border border-zinc-700 bg-zinc-950/80 px-2.5 text-xs text-zinc-200"
               >
                 <option value="">All sessions</option>
                 {sessions.map((s) => (
@@ -134,7 +134,7 @@ export function SemanticSearchPanel({
               onChange={(e) =>
                 setSessionType(e.target.value as "" | SessionType)
               }
-              className="h-9 w-full rounded-lg border border-slate-700 bg-slate-950/80 px-2.5 text-xs text-slate-200"
+              className="h-9 w-full rounded-lg border border-zinc-700 bg-zinc-950/80 px-2.5 text-xs text-zinc-200"
             >
               <option value="">All session types</option>
               <option value="TEAM_MEETING">Team meeting</option>
@@ -154,21 +154,21 @@ export function SemanticSearchPanel({
         </form>
 
         {error && (
-          <p className="text-sm text-rose-400" role="alert">
+          <p className="text-sm text-zinc-400" role="alert">
             {error}
           </p>
         )}
 
         {!searched ? (
-          <p className="py-8 text-center text-sm text-slate-400">
+          <p className="py-8 text-center text-sm text-zinc-400">
             Enter a concept or question above to search your meeting memory.
           </p>
         ) : loading ? (
-          <p className="py-8 text-center text-sm text-slate-400">
+          <p className="py-8 text-center text-sm text-zinc-400">
             Searching pgvector index...
           </p>
         ) : results.length === 0 ? (
-          <p className="py-8 text-center text-sm text-slate-400">
+          <p className="py-8 text-center text-sm text-zinc-400">
             No matching meeting segments found.
           </p>
         ) : (
@@ -183,21 +183,21 @@ export function SemanticSearchPanel({
                 <Link
                   key={hit.id}
                   href={href}
-                  className="block rounded-lg border border-slate-800 bg-slate-950/60 p-3.5 hover:border-indigo-500/50 hover:bg-slate-900/70 transition-colors"
+                  className="block rounded-lg border border-zinc-800 bg-zinc-950/60 p-3.5 hover:border-zinc-500/50 hover:bg-zinc-900/70 transition-colors"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-medium text-slate-100">
+                      <span className="text-sm font-medium text-zinc-100">
                         {hit.sessionTitle}
                       </span>
                       <Badge variant="outline">{hit.kind}</Badge>
                       {hit.speakerLabel && (
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs text-zinc-400">
                           {hit.speakerLabel}
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-indigo-300">
+                    <div className="flex items-center gap-2 text-xs text-zinc-300">
                       <span className="font-mono">
                         {formatTimestampMs(hit.startMs)}
                       </span>
@@ -205,7 +205,7 @@ export function SemanticSearchPanel({
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </div>
                   </div>
-                  <p className="text-xs text-slate-300 line-clamp-3 leading-relaxed">
+                  <p className="text-xs text-zinc-300 line-clamp-3 leading-relaxed">
                     {hit.text}
                   </p>
                 </Link>

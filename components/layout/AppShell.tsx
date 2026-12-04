@@ -9,7 +9,6 @@ import {
   Settings,
   LogOut,
   LogIn,
-  Sparkles,
   GitCommitHorizontal,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -48,15 +47,12 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
+      <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-8">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
-                <Sparkles className="h-4 w-4" />
-              </div>
-              <span className="text-lg font-bold tracking-tight">VINXA</span>
+            <Link href="/" className="text-xl font-black tracking-[-0.06em] text-white" aria-label="VINXA home">
+              VINXA<span className="text-zinc-500">.</span>
             </Link>
 
             <nav className="hidden md:flex items-center gap-1">
@@ -72,8 +68,8 @@ export function AppShell({
                     className={cn(
                       "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                       active
-                        ? "bg-slate-800 text-white"
-                        : "text-slate-400 hover:bg-slate-900 hover:text-slate-100"
+                        ? "bg-zinc-100 text-zinc-950 shadow-sm"
+                        : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100"
                     )}
                   >
                     <Icon className="h-4 w-4" />
@@ -87,14 +83,14 @@ export function AppShell({
           <div className="flex items-center gap-3">
             {userEmail ? (
               <>
-                <span className="hidden sm:inline text-xs text-slate-400">
+                <span className="hidden sm:inline text-xs text-zinc-400">
                   {userEmail}
                 </span>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={handleSignOut}
-                  className="text-slate-300"
+                  className="text-zinc-300"
                 >
                   <LogOut className="h-4 w-4" />
                   Sign out
@@ -110,6 +106,13 @@ export function AppShell({
             )}
           </div>
         </div>
+        <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto border-t border-zinc-800/60 px-4 py-2 md:hidden" aria-label="Main navigation">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
+            return <Link key={item.href} href={item.href} className={cn("flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium", active ? "bg-zinc-100 text-zinc-950" : "text-zinc-400 hover:bg-zinc-900 hover:text-white")}><Icon className="h-4 w-4" />{item.label}</Link>;
+          })}
+        </nav>
       </header>
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">

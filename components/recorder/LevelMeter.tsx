@@ -19,13 +19,13 @@ export function LevelMeter({ level, recordingState }: LevelMeterProps) {
           className={cn(
             "h-2.5 w-2.5 rounded-full",
             recordingState === "recording"
-              ? "bg-rose-500 animate-pulse"
+              ? "bg-zinc-500 animate-pulse"
               : recordingState === "paused"
-              ? "bg-amber-400"
-              : "bg-slate-600"
+              ? "bg-zinc-400"
+              : "bg-zinc-600"
           )}
         />
-        <span className="text-xs font-medium uppercase tracking-wider text-slate-300">
+        <span className="text-xs font-medium uppercase tracking-wider text-zinc-300">
           {recordingState === "recording"
             ? "Listening"
             : recordingState === "paused"
@@ -49,11 +49,11 @@ export function LevelMeter({ level, recordingState }: LevelMeterProps) {
                 "w-1 rounded-full transition-all duration-75",
                 isActive
                   ? i > 12
-                    ? "bg-rose-400"
+                    ? "bg-zinc-400"
                     : i > 8
-                    ? "bg-amber-400"
-                    : "bg-emerald-400"
-                  : "bg-slate-800"
+                    ? "bg-zinc-400"
+                    : "bg-zinc-400"
+                  : "bg-zinc-800"
               )}
               style={{ height: `${Math.max(25, ((i + 1) / bars) * 100)}%` }}
             />

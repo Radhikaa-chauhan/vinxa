@@ -1,12 +1,12 @@
 const SPEAKER_COLORS = [
-  "#818cf8", // indigo
-  "#34d399", // emerald
-  "#fbbf24", // amber
-  "#f472b6", // pink
-  "#38bdf8", // sky
-  "#a78bfa", // violet
-  "#fb7185", // rose
-  "#2dd4bf", // teal
+  "#fafafa",
+  "#d4d4d8",
+  "#a1a1aa",
+  "#e4e4e7",
+  "#71717a",
+  "#c4c4c8",
+  "#f4f4f5",
+  "#8b8b92",
 ];
 
 export function getSpeakerColor(index: number): string {

@@ -59,11 +59,11 @@ export function TranscriptPanel({
 
   return (
     <Card className="flex flex-col">
-      <CardHeader className="border-b border-slate-800/80 pb-4">
+      <CardHeader className="border-b border-zinc-800/80 pb-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <CardTitle className="text-base">Live Transcript</CardTitle>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-zinc-400 mt-1">
               Automatic speaker identification may be imperfect. Click any
               speaker label to rename all their segments.
             </p>
@@ -96,7 +96,7 @@ export function TranscriptPanel({
             >
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  <Check className="h-3.5 w-3.5 text-zinc-400" />
                   Copied
                 </>
               ) : (
@@ -111,7 +111,7 @@ export function TranscriptPanel({
 
         {speakers.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 pt-3">
-            <span className="flex items-center gap-1 text-xs text-slate-400">
+            <span className="flex items-center gap-1 text-xs text-zinc-400">
               <Users className="h-3.5 w-3.5" />
               Speakers:
             </span>
@@ -128,7 +128,7 @@ export function TranscriptPanel({
 
       <CardContent className="p-4 max-h-[540px] overflow-y-auto space-y-1">
         {segments.length === 0 && !interim ? (
-          <div className="py-16 text-center text-sm text-slate-400">
+          <div className="py-16 text-center text-sm text-zinc-400">
             Click <strong>Start Listening</strong> above to begin live
             transcription.
           </div>
@@ -152,21 +152,21 @@ export function TranscriptPanel({
             })}
 
             {interim && (
-              <div className="rounded-lg border border-dashed border-slate-700 bg-slate-900/40 px-4 py-3">
+              <div className="rounded-lg border border-dashed border-zinc-700 bg-zinc-900/40 px-4 py-3">
                 <div className="flex items-center gap-2 mb-1">
                   <SpeakerChip
                     speaker={speakerByLabel.get(interim.speakerLabel)}
                     fallbackLabel={interim.speakerLabel}
                     editable={false}
                   />
-                  <span className="font-mono text-xs text-slate-500">
+                  <span className="font-mono text-xs text-zinc-500">
                     {formatTimestampMs(interim.startMs)}
                   </span>
-                  <span className="text-[11px] text-indigo-400">
+                  <span className="text-[11px] text-zinc-400">
                     listening...
                   </span>
                 </div>
-                <p className="text-sm italic text-slate-400">{interim.text}</p>
+                <p className="text-sm italic text-zinc-400">{interim.text}</p>
               </div>
             )}
           </>

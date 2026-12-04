@@ -4,6 +4,7 @@ import { Mic, Monitor, Pause, Play, Square, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LevelMeter } from "./LevelMeter";
+import { useLiveSessionStore } from "@/stores/useLiveSessionStore";
 import type { AudioSourceMode } from "@/lib/audio/capture";
 import type {
   RecordingState,
@@ -14,7 +15,6 @@ interface RecorderControlsProps {
   sessionStatus: "LIVE" | "PROCESSING" | "READY" | "FAILED";
   recordingState: RecordingState;
   sttStatus: SttConnectionStatus;
-  audioLevel: number;
   sourceMode: AudioSourceMode;
   onSourceModeChange: (mode: AudioSourceMode) => void;
   onStart: () => void;
@@ -29,7 +29,6 @@ export function RecorderControls({
   sessionStatus,
   recordingState,
   sttStatus,
-  audioLevel,
   sourceMode,
   onSourceModeChange,
   onStart,
@@ -42,9 +41,9 @@ export function RecorderControls({
   const isLiveSession = sessionStatus === "LIVE";
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/80 p-4">
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-zinc-800 bg-zinc-900/80 p-4">
       <div className="flex flex-wrap items-center gap-4">
-        <LevelMeter level={audioLevel} recordingState={recordingState} />
+        <LiveLevelMeter recordingState={recordingState} />
 
         {sttStatus !== "idle" && (
           <Badge
@@ -65,14 +64,14 @@ export function RecorderControls({
         <div className="flex flex-wrap items-center gap-2">
           {recordingState === "idle" && (
             <>
-              <div className="flex rounded-lg border border-slate-700 bg-slate-950 p-0.5 text-xs">
+              <div className="flex rounded-lg border border-zinc-700 bg-zinc-950 p-0.5 text-xs">
                 <button
                   type="button"
                   onClick={() => onSourceModeChange("mic")}
                   className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium transition-colors ${
                     sourceMode === "mic"
-                      ? "bg-slate-800 text-white"
-                      : "text-slate-400 hover:text-slate-200"
+                      ? "bg-zinc-800 text-white"
+                      : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
                   <Mic className="h-3.5 w-3.5" />
@@ -83,8 +82,8 @@ export function RecorderControls({
                   onClick={() => onSourceModeChange("mic+tab")}
                   className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium transition-colors ${
                     sourceMode === "mic+tab"
-                      ? "bg-slate-800 text-white"
-                      : "text-slate-400 hover:text-slate-200"
+                      ? "bg-zinc-800 text-white"
+                      : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
                   <Monitor className="h-3.5 w-3.5" />
@@ -149,4 +148,9 @@ export function RecorderControls({
       )}
     </div>
   );
+}
+
+function LiveLevelMeter({ recordingState }: { recordingState: RecordingState }) {
+  const level = useLiveSessionStore((state) => state.audioLevel);
+  return <LevelMeter level={level} recordingState={recordingState} />;
 }

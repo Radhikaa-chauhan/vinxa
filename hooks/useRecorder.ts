@@ -32,6 +32,7 @@ export function useRecorder(
   const micSttRef = useRef<StreamingSttClient | null>(null);
   const tabSttRef = useRef<StreamingSttClient | null>(null);
   const pendingSaveRef = useRef<PendingSegmentPayload[]>([]);
+  const pendingAudioRef = useRef<{ mic: Blob[]; tab: Blob[] }>({ mic: [], tab: [] });
   const flushingRef = useRef(false);
 
   const setRecordingState = useLiveSessionStore((s) => s.setRecordingState);
@@ -165,15 +166,14 @@ export function useRecorder(
     async (mode: AudioSourceMode = "mic") => {
       setError(null);
       setRecordingState("starting");
+      pendingAudioRef.current = { mic: [], tab: [] };
 
       try {
         const capture = new AudioCaptureController({
           onChunk: (chunk: Blob, source: AudioChunkSource) => {
-            if (source === "tab") {
-              tabSttRef.current?.sendAudio(chunk);
-            } else {
-              micSttRef.current?.sendAudio(chunk);
-            }
+            const client = source === "tab" ? tabSttRef.current : micSttRef.current;
+            if (client) client.sendAudio(chunk);
+            else pendingAudioRef.current[source].push(chunk);
           },
           onLevel: (level) => {
             setAudioLevel(level);
@@ -202,6 +202,8 @@ export function useRecorder(
         });
         await micClient.connect(micCredentials, fetchSttCredentials);
         micSttRef.current = micClient;
+        pendingAudioRef.current.mic.forEach((chunk) => micClient.sendAudio(chunk));
+        pendingAudioRef.current.mic = [];
 
         if (hasTabAudio) {
           const tabCredentials = await fetchSttCredentials();
@@ -215,10 +217,14 @@ export function useRecorder(
           });
           await tabClient.connect(tabCredentials, fetchSttCredentials);
           tabSttRef.current = tabClient;
+          pendingAudioRef.current.tab.forEach((chunk) => tabClient.sendAudio(chunk));
+          pendingAudioRef.current.tab = [];
         }
 
+        capture.beginStreaming();
         setRecordingState("recording");
       } catch (err) {
+        pendingAudioRef.current = { mic: [], tab: [] };
         captureRef.current?.stop();
         captureRef.current = null;
         micSttRef.current?.disconnect();
@@ -257,6 +263,7 @@ export function useRecorder(
     setRecordingState("stopping");
     captureRef.current?.stop();
     captureRef.current = null;
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     micSttRef.current?.disconnect();
     micSttRef.current = null;
