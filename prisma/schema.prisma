@@ -1,0 +1,256 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum SessionType {
+  CLIENT_CALL
+  LECTURE
+  INTERVIEW
+  TEAM_MEETING
+  OTHER
+}
+
+enum SessionStatus {
+  LIVE
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum ActionItemStatus {
+  OPEN
+  DONE
+}
+
+enum ChunkKind {
+  TRANSCRIPT
+  DECISION
+  ACTION_ITEM
+}
+
+enum ChatRole {
+  USER
+  ASSISTANT
+}
+
+enum ProcessingJobStatus {
+  PENDING
+  TRANSCRIPT_READY
+  EXTRACTION_RUNNING
+  EMBEDDING_RUNNING
+  INDEXING_COMPLETE
+  READY
+  FAILED
+}
+
+model User {
+  id        String   @id @db.Uuid
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+
+  sessions       Session[]
+  chunks         Chunk[]
+  consentLogs    ConsentLog[]
+  chatMessages   ChatMessage[]
+  processingJobs ProcessingJob[]
+}
+
+model Session {
+  id           String        @id @default(cuid())
+  userId       String        @db.Uuid
+  title        String
+  type         SessionType   @default(TEAM_MEETING)
+  status       SessionStatus @default(LIVE)
+  startedAt    DateTime      @default(now())
+  endedAt      DateTime?
+  durationSec  Int?
+  language     String        @default("multi")
+  consentGiven Boolean       @default(false)
+  consentAt    DateTime?
+  audioPath    String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  speakers       Speaker[]
+  segments       TranscriptSegment[]
+  summary        Summary?
+  decisions      Decision[]
+  actionItems    ActionItem[]
+  topics         Topic[]
+  chunks         Chunk[]
+  consentLogs    ConsentLog[]
+  chatMessages   ChatMessage[]
+  processingJobs ProcessingJob[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, status])
+}
+
+model Speaker {
+  id          String @id @default(cuid())
+  sessionId   String
+  label       String
+  displayName String
+  color       String
+
+  session   Session             @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  segments  TranscriptSegment[]
+  decisions Decision[]
+
+  @@unique([sessionId, label])
+  @@index([sessionId])
+}
+
+model TranscriptSegment {
+  id         String   @id @default(cuid())
+  sessionId  String
+  speakerId  String?
+  startMs    Int
+  endMs      Int
+  text       String
+  confidence Float?
+  seq        Int
+  createdAt  DateTime @default(now())
+
+  session     Session      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  speaker     Speaker?     @relation(fields: [speakerId], references: [id], onDelete: SetNull)
+  decisions   Decision[]
+  actionItems ActionItem[]
+
+  @@unique([sessionId, seq])
+  @@index([sessionId, startMs])
+}
+
+model Summary {
+  id             String   @id @default(cuid())
+  sessionId      String   @unique
+  executive      Json
+  detailed       String
+  rollingSummary String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+model Decision {
+  id          String   @id @default(cuid())
+  sessionId   String
+  text        String
+  speakerId   String?
+  segmentId   String?
+  timestampMs Int
+  createdAt   DateTime @default(now())
+
+  session Session            @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  speaker Speaker?           @relation(fields: [speakerId], references: [id], onDelete: SetNull)
+  segment TranscriptSegment? @relation(fields: [segmentId], references: [id], onDelete: SetNull)
+
+  @@index([sessionId, timestampMs])
+}
+
+model ActionItem {
+  id          String           @id @default(cuid())
+  sessionId   String
+  task        String
+  owner       String?
+  deadline    String?
+  status      ActionItemStatus @default(OPEN)
+  segmentId   String?
+  timestampMs Int
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  session Session            @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  segment TranscriptSegment? @relation(fields: [segmentId], references: [id], onDelete: SetNull)
+
+  @@index([sessionId, status])
+}
+
+model Topic {
+  id        String @id @default(cuid())
+  sessionId String
+  title     String
+  startMs   Int
+  endMs     Int
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, startMs])
+}
+
+model Chunk {
+  id           String                       @id @default(cuid())
+  sessionId    String
+  userId       String                       @db.Uuid
+  kind         ChunkKind                    @default(TRANSCRIPT)
+  text         String
+  startMs      Int
+  endMs        Int
+  speakerLabel String?
+  segmentIds   String[]                     @default([])
+  embedding    Unsupported("vector(768)")?
+  createdAt    DateTime                     @default(now())
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, sessionId])
+}
+
+model ConsentLog {
+  id            String   @id @default(cuid())
+  sessionId     String
+  userId        String   @db.Uuid
+  statementText String
+  acceptedAt    DateTime @default(now())
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, sessionId])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  userId    String   @db.Uuid
+  sessionId String?
+  role      ChatRole
+  content   String
+  citations Json?
+  createdAt DateTime @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session Session? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([userId, sessionId, createdAt])
+}
+
+model ProcessingJob {
+  id          String              @id @default(cuid())
+  sessionId   String
+  userId      String              @db.Uuid
+  jobType     String              @default("POST_SESSION_INTELLIGENCE")
+  status      ProcessingJobStatus @default(PENDING)
+  attempts    Int                 @default(0)
+  errorCode   String?
+  errorDetail String?
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, status])
+  @@index([userId, createdAt(sort: Desc)])
+}
