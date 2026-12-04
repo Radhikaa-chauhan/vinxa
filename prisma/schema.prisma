@@ -55,11 +55,12 @@ model User {
   name      String?
   createdAt DateTime @default(now())
 
-  sessions       Session[]
-  chunks         Chunk[]
-  consentLogs    ConsentLog[]
-  chatMessages   ChatMessage[]
-  processingJobs ProcessingJob[]
+  sessions               Session[]
+  chunks                 Chunk[]
+  consentLogs            ConsentLog[]
+  chatMessages           ChatMessage[]
+  processingJobs         ProcessingJob[]
+  thinkNCollabConnection ThinkNCollabConnection?
 }
 
 model Session {
@@ -72,10 +73,12 @@ model Session {
   endedAt      DateTime?
   durationSec  Int?
   language     String        @default("multi")
-  consentGiven Boolean       @default(false)
-  consentAt    DateTime?
-  audioPath    String?
-  createdAt    DateTime      @default(now())
+  consentGiven         Boolean       @default(false)
+  consentAt            DateTime?
+  audioPath            String?
+  thinkNCollabRoomId   String?
+  thinkNCollabRoomName String?
+  createdAt            DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
   user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -163,10 +166,13 @@ model ActionItem {
   task        String
   owner       String?
   deadline    String?
-  status      ActionItemStatus @default(OPEN)
-  segmentId   String?
-  timestampMs Int
-  createdAt   DateTime         @default(now())
+  status         ActionItemStatus @default(OPEN)
+  segmentId      String?
+  timestampMs    Int
+  externalTaskId String?
+  externalRoomId String?
+  syncedAt       DateTime?
+  createdAt      DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 
   session Session            @relation(fields: [sessionId], references: [id], onDelete: Cascade)
@@ -253,4 +259,17 @@ model ProcessingJob {
 
   @@index([sessionId, status])
   @@index([userId, createdAt(sort: Desc)])
+}
+
+model ThinkNCollabConnection {
+  id              String   @id @default(cuid())
+  userId          String   @unique @db.Uuid
+  mcpUrl          String   @default("https://thinkncollab.com/mcp")
+  apiToken        String
+  defaultRoomId   String?
+  defaultRoomName String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

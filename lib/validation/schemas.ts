@@ -25,6 +25,8 @@ export const createSessionSchema = z.object({
 export const updateSessionSchema = z.object({
   title: z.string().trim().min(1).max(200).optional(),
   type: sessionTypeSchema.optional(),
+  thinkNCollabRoomId: z.string().trim().max(120).nullable().optional(),
+  thinkNCollabRoomName: z.string().trim().max(200).nullable().optional(),
 });
 
 export const sttTokenRequestSchema = z.object({

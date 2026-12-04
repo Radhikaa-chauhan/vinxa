@@ -13,8 +13,11 @@ function resolveDatabaseUrl(): string | undefined {
     // Supabase Transaction Pooler (port 6543) requires pgbouncer=true to disable prepared statements.
     if (parsed.port === "6543" && !parsed.searchParams.has("pgbouncer")) {
       parsed.searchParams.set("pgbouncer", "true");
-      return parsed.toString();
     }
+    if (!parsed.searchParams.has("connect_timeout")) {
+      parsed.searchParams.set("connect_timeout", "15");
+    }
+    return parsed.toString();
   } catch {
     return raw;
   }

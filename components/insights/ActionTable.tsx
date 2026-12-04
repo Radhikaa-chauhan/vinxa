@@ -8,6 +8,8 @@ import {
   Check,
   X,
   ArrowUpRight,
+  Send,
+  Loader2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -22,19 +24,24 @@ import type { ActionItemDTO } from "@/types/vinxa";
 
 interface ActionTableProps {
   items: ActionItemDTO[];
+  thinkNCollabConnected?: boolean;
   onUpdateItem: (
     id: string,
     patch: Partial<Pick<ActionItemDTO, "task" | "owner" | "deadline" | "status">>
   ) => Promise<void>;
+  onSyncThinkNCollab?: (id: string) => Promise<void>;
   onJumpToSegment: (segmentId: string | null, timestampMs: number) => void;
 }
 
 export function ActionTable({
   items,
+  thinkNCollabConnected = false,
   onUpdateItem,
+  onSyncThinkNCollab,
   onJumpToSegment,
 }: ActionTableProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [syncingId, setSyncingId] = useState<string | null>(null);
   const [draftTask, setDraftTask] = useState("");
   const [draftOwner, setDraftOwner] = useState("");
   const [draftDeadline, setDraftDeadline] = useState("");
@@ -161,11 +168,39 @@ export function ActionTable({
                           </Badge>
                           <span>Owner: {item.owner ?? "Unassigned"}</span>
                           <span>Deadline: {item.deadline ?? "None"}</span>
+                          {item.syncedAt && (
+                            <Badge variant="default">ThinkNCollab Synced</Badge>
+                          )}
                         </div>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
+                      {thinkNCollabConnected &&
+                        onSyncThinkNCollab &&
+                        !item.syncedAt && (
+                          <button
+                            type="button"
+                            disabled={syncingId === item.id}
+                            onClick={async () => {
+                              setSyncingId(item.id);
+                              try {
+                                await onSyncThinkNCollab(item.id);
+                              } finally {
+                                setSyncingId(null);
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 rounded-md border border-indigo-500/40 bg-indigo-500/15 px-2 py-1 text-xs text-indigo-200 hover:bg-indigo-500/25 disabled:opacity-50"
+                            title="Create & assign task in ThinkNCollab"
+                          >
+                            {syncingId === item.id ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <Send className="h-3 w-3" />
+                            )}
+                            Sync
+                          </button>
+                        )}
                       <button
                         type="button"
                         onClick={() => startEdit(item)}

@@ -60,6 +60,7 @@ export class DeepgramSttProvider implements SttProvider {
       smart_format: "true",
       endpointing: "300",
       utterance_end_ms: "1000",
+      keyterm: "Vinxa",
     });
 
     return {

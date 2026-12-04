@@ -12,7 +12,26 @@ import {
   type LiveTranscriptEvent,
 } from "@/lib/audio/deepgram-stream";
 import { useLiveSessionStore } from "@/stores/useLiveSessionStore";
-import type { SpeakerDTO, TranscriptSegmentDTO } from "@/types/vinxa";
+import type {
+  ActionItemDTO,
+  SpeakerDTO,
+  TranscriptSegmentDTO,
+} from "@/types/vinxa";
+
+export interface VoiceAssignCallbackResult {
+  created: boolean;
+  actionItem?: ActionItemDTO;
+  syncedToThinkNCollab?: boolean;
+  syncError?: string | null;
+}
+
+function hasVoiceAssignIntent(text: string): boolean {
+  const wakeAndAssign =
+    /\b(?:vinxa|vinca|vinza|vinsa|vincent|wingsa)\b[\s,.:;-]*(?:you\s+)?(?:please\s+)?(?:assign|assigned|allocate|give|create\s+task)\b/i;
+  const directAssignCommand =
+    /\b(?:assign|assigned)\s+(?:this\s+|that\s+|a\s+|the\s+)?task\s+to\b/i;
+  return wakeAndAssign.test(text) || directAssignCommand.test(text);
+}
 
 interface PendingSegmentPayload {
   speakerLabel: string;
@@ -26,7 +45,8 @@ interface PendingSegmentPayload {
 export function useRecorder(
   sessionId: string,
   language: string,
-  userName?: string | null
+  userName?: string | null,
+  onVoiceAssign?: (result: VoiceAssignCallbackResult) => void
 ) {
   const captureRef = useRef<AudioCaptureController | null>(null);
   const micSttRef = useRef<StreamingSttClient | null>(null);
@@ -34,6 +54,12 @@ export function useRecorder(
   const pendingSaveRef = useRef<PendingSegmentPayload[]>([]);
   const pendingAudioRef = useRef<{ mic: Blob[]; tab: Blob[] }>({ mic: [], tab: [] });
   const flushingRef = useRef(false);
+  const voiceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const voiceTriggerRef = useRef<{
+    segmentId: string;
+    startMs: number;
+    seq: number;
+  } | null>(null);
 
   const setRecordingState = useLiveSessionStore((s) => s.setRecordingState);
   const setSttStatus = useLiveSessionStore((s) => s.setSttStatus);
@@ -84,6 +110,48 @@ export function useRecorder(
             isFinal: true,
           }))
         );
+
+        // Trigger live voice-command task assignment (debounced 2s so multi-segment phrases combine)
+        for (const seg of data.segments) {
+          if (hasVoiceAssignIntent(seg.text)) {
+            voiceTriggerRef.current = {
+              segmentId: seg.id,
+              startMs: seg.startMs,
+              seq: seg.seq,
+            };
+            if (voiceTimerRef.current) {
+              clearTimeout(voiceTimerRef.current);
+            }
+            voiceTimerRef.current = setTimeout(() => {
+              const trigger = voiceTriggerRef.current;
+              voiceTriggerRef.current = null;
+              if (!trigger) return;
+
+              const allSegs = useLiveSessionStore.getState().segments;
+              const combinedText = allSegs
+                .filter((s) => s.seq >= trigger.seq - 1 && s.seq <= trigger.seq + 2)
+                .map((s) => s.text)
+                .join(" ");
+
+              void fetch(`/api/sessions/${sessionId}/voice-assign`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  segmentId: trigger.segmentId,
+                  text: combinedText || seg.text,
+                  timestampMs: trigger.startMs,
+                }),
+              })
+                .then((r) => (r.ok ? r.json() : null))
+                .then((resData: VoiceAssignCallbackResult | null) => {
+                  if (resData?.created) {
+                    onVoiceAssign?.(resData);
+                  }
+                })
+                .catch(() => {});
+            }, 2000);
+          }
+        }
       }
     } catch (err) {
       setError(
@@ -94,7 +162,7 @@ export function useRecorder(
     } finally {
       flushingRef.current = false;
     }
-  }, [reconcileSavedBatch, sessionId, setError]);
+  }, [onVoiceAssign, reconcileSavedBatch, sessionId, setError]);
 
   const fetchSttCredentials = useCallback(async (): Promise<SttCredentials> => {
     const res = await fetch("/api/stt/token", {

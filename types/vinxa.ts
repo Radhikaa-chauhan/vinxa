@@ -60,6 +60,9 @@ export interface ActionItemDTO {
   status: ActionItemStatus;
   segmentId: string | null;
   timestampMs: number;
+  externalTaskId?: string | null;
+  externalRoomId?: string | null;
+  syncedAt?: string | null;
 }
 
 export interface TopicDTO {
@@ -89,5 +92,7 @@ export interface SessionOverviewDTO {
   durationSec: number | null;
   consentGiven: boolean;
   consentAt: string | null;
+  thinkNCollabRoomId?: string | null;
+  thinkNCollabRoomName?: string | null;
   createdAt: string;
 }
