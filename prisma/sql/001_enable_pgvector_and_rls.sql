@@ -20,6 +20,7 @@ ALTER TABLE "Chunk" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "ConsentLog" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "ChatMessage" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "ProcessingJob" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "ThinkNCollabConnection" ENABLE ROW LEVEL SECURITY;
 
 -- 4. RLS Policies: users can only access their own records
 CREATE POLICY "Users own profile" ON "User"
@@ -68,6 +69,9 @@ CREATE POLICY "Users own chat messages" ON "ChatMessage"
   FOR ALL USING (auth.uid() = "userId");
 
 CREATE POLICY "Users own processing jobs" ON "ProcessingJob"
+  FOR ALL USING (auth.uid() = "userId");
+
+CREATE POLICY "Users own ThinkNCollab connection" ON "ThinkNCollabConnection"
   FOR ALL USING (auth.uid() = "userId");
 
 -- 5. Sync new Supabase Auth users into public."User" automatically

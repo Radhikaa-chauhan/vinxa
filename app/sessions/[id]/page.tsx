@@ -23,20 +23,26 @@ export default async function SessionDetailPage({
     await searchParams;
   const initialTimestampMs = initialTimeParam ? Number(initialTimeParam) : null;
 
-  const session = await prisma.session.findFirst({
-    where: { id, userId: user.id },
-    include: {
-      speakers: { orderBy: { label: "asc" } },
-      segments: {
-        orderBy: { seq: "asc" },
-        include: { speaker: true },
+  const [session, tncConn] = await Promise.all([
+    prisma.session.findFirst({
+      where: { id, userId: user.id },
+      include: {
+        speakers: { orderBy: { label: "asc" } },
+        segments: {
+          orderBy: { seq: "asc" },
+          include: { speaker: true },
+        },
+        summary: true,
+        decisions: { orderBy: { timestampMs: "asc" } },
+        actionItems: { orderBy: { timestampMs: "asc" } },
+        topics: { orderBy: { startMs: "asc" } },
       },
-      summary: true,
-      decisions: { orderBy: { timestampMs: "asc" } },
-      actionItems: { orderBy: { timestampMs: "asc" } },
-      topics: { orderBy: { startMs: "asc" } },
-    },
-  });
+    }),
+    prisma.thinkNCollabConnection.findUnique({
+      where: { userId: user.id },
+      select: { defaultRoomId: true, defaultRoomName: true },
+    }),
+  ]);
 
   if (!session) {
     notFound();
@@ -63,6 +69,8 @@ export default async function SessionDetailPage({
           consentAt: session.consentAt
             ? session.consentAt.toISOString()
             : null,
+          thinkNCollabRoomId: session.thinkNCollabRoomId,
+          thinkNCollabRoomName: session.thinkNCollabRoomName,
           createdAt: session.createdAt.toISOString(),
         }}
         initialSpeakers={session.speakers}
@@ -90,9 +98,30 @@ export default async function SessionDetailPage({
             : null
         }
         initialDecisions={session.decisions}
-        initialActionItems={session.actionItems}
+        initialActionItems={session.actionItems.map((a) => ({
+          id: a.id,
+          sessionId: a.sessionId,
+          task: a.task,
+          owner: a.owner,
+          deadline: a.deadline,
+          status: a.status,
+          segmentId: a.segmentId,
+          timestampMs: a.timestampMs,
+          externalTaskId: a.externalTaskId,
+          externalRoomId: a.externalRoomId,
+          syncedAt: a.syncedAt ? a.syncedAt.toISOString() : null,
+        }))}
         initialTopics={session.topics}
         currentUserName={user.name}
+        thinkNCollabConnected={Boolean(tncConn)}
+        defaultThinkNCollabRoom={
+          tncConn?.defaultRoomId
+            ? {
+                id: tncConn.defaultRoomId,
+                name: tncConn.defaultRoomName ?? tncConn.defaultRoomId,
+              }
+            : null
+        }
         initialHighlightSegmentId={initialSegmentId ?? null}
         initialHighlightTimestampMs={
           initialTimestampMs !== null && !Number.isNaN(initialTimestampMs)

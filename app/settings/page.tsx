@@ -1,6 +1,7 @@
 import { Shield } from "lucide-react";
 import { AuthenticatedShell } from "@/components/layout/AuthenticatedShell";
 import { DeleteAllDataCard } from "@/components/settings/DeleteAllDataCard";
+import { ThinkNCollabCard } from "@/components/settings/ThinkNCollabCard";
 import {
   Card,
   CardContent,
@@ -39,6 +40,8 @@ export default function SettingsPage() {
             STT credentials or accepting uploaded audio.
           </CardContent>
         </Card>
+
+        <ThinkNCollabCard />
 
         <DeleteAllDataCard />
       </div>

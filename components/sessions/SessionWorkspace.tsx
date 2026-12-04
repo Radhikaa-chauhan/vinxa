@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   Calendar,
+  CheckCircle2,
   Download,
   Globe,
   Loader2,
+  PlugZap,
   Trash2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +44,8 @@ interface SessionWorkspaceProps {
   initialActionItems: ActionItemDTO[];
   initialTopics: TopicDTO[];
   currentUserName?: string | null;
+  thinkNCollabConnected?: boolean;
+  defaultThinkNCollabRoom?: { id: string; name: string } | null;
   initialHighlightSegmentId?: string | null;
   initialHighlightTimestampMs?: number | null;
 }
@@ -55,6 +59,8 @@ export function SessionWorkspace({
   initialActionItems,
   initialTopics,
   currentUserName = null,
+  thinkNCollabConnected = false,
+  defaultThinkNCollabRoom = null,
   initialHighlightSegmentId = null,
   initialHighlightTimestampMs = null,
 }: SessionWorkspaceProps) {
@@ -72,6 +78,7 @@ export function SessionWorkspace({
     initialSummary?.rollingSummary ?? null
   );
   const [updatingRolling, setUpdatingRolling] = useState(false);
+  const [voiceBanner, setVoiceBanner] = useState<string | null>(null);
   const lastRollingSeqRef = useRef(-1);
 
   const hydrate = useLiveSessionStore((s) => s.hydrate);
@@ -87,7 +94,40 @@ export function SessionWorkspace({
   const interim = useLiveSessionStore((s) => s.interim);
   const renameSpeakerLocal = useLiveSessionStore((s) => s.renameSpeakerLocal);
 
-  const recorder = useRecorder(session.id, session.language, currentUserName);
+  const handleVoiceAssign = useCallback(
+    (result: {
+      actionItem?: ActionItemDTO;
+      syncedToThinkNCollab?: boolean;
+      syncError?: string | null;
+    }) => {
+      const item = result.actionItem;
+      if (!item) return;
+      setActionItems((prev) =>
+        prev.some((a) => a.id === item.id) ? prev : [...prev, item]
+      );
+      if (result.syncedToThinkNCollab) {
+        setVoiceBanner(
+          `Assigned "${item.task}" to ${
+            item.owner ?? "team"
+          } in ThinkNCollab.`
+        );
+      } else if (result.syncError) {
+        setError(
+          `Saved action item, but ThinkNCollab sync failed: ${result.syncError}`
+        );
+      } else {
+        setVoiceBanner(`Created action item "${item.task}".`);
+      }
+    },
+    [setError]
+  );
+
+  const recorder = useRecorder(
+    session.id,
+    session.language,
+    currentUserName,
+    handleVoiceAssign
+  );
 
   useEffect(() => {
     hydrate(session.id, initialSpeakers, initialSegments);
@@ -279,6 +319,32 @@ export function SessionWorkspace({
     }
   }
 
+  async function handleSyncThinkNCollab(actionId: string) {
+    setError(null);
+    const res = await fetch(`/api/actions/${actionId}/sync-thinkncollab`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    const data = (await res.json()) as {
+      actionItem?: ActionItemDTO;
+      assignee?: string | null;
+      error?: string;
+    };
+    if (!res.ok || !data.actionItem) {
+      setError(data.error || "Failed to sync task to ThinkNCollab.");
+      return;
+    }
+    setActionItems((prev) =>
+      prev.map((a) => (a.id === actionId ? data.actionItem! : a))
+    );
+    setVoiceBanner(
+      `Synced "${data.actionItem.task}"${
+        data.assignee ? ` (assigned to ${data.assignee})` : ""
+      } to ThinkNCollab.`
+    );
+  }
+
   function jumpToSegment(segmentId: string | null, timestampMs: number) {
     let targetId = segmentId;
     if (!targetId && segments.length > 0) {
@@ -332,6 +398,15 @@ export function SessionWorkspace({
               <Globe className="h-3.5 w-3.5" />
               Language: {session.language}
             </span>
+            {thinkNCollabConnected && (
+              <span className="flex items-center gap-1 text-indigo-300">
+                <PlugZap className="h-3.5 w-3.5" />
+                ThinkNCollab:{" "}
+                {session.thinkNCollabRoomName ??
+                  defaultThinkNCollabRoom?.name ??
+                  "Connected (set default room in Settings)"}
+              </span>
+            )}
           </div>
         </div>
 
@@ -367,6 +442,25 @@ export function SessionWorkspace({
           <span>
             Generating AI summary, decisions, action items, and topics...
           </span>
+        </div>
+      )}
+
+      {voiceBanner && (
+        <div
+          role="status"
+          className="flex items-center justify-between gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm text-emerald-200"
+        >
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+            <span>{voiceBanner}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setVoiceBanner(null)}
+            className="text-xs text-emerald-300 hover:underline"
+          >
+            Dismiss
+          </button>
         </div>
       )}
 
@@ -434,7 +528,9 @@ export function SessionWorkspace({
 
           <ActionTable
             items={actionItems}
+            thinkNCollabConnected={thinkNCollabConnected}
             onUpdateItem={handleUpdateActionItem}
+            onSyncThinkNCollab={handleSyncThinkNCollab}
             onJumpToSegment={jumpToSegment}
           />
         </div>
