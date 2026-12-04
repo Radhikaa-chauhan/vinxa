@@ -13,7 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import type { VectorSearchHit } from "@/lib/db/vector";
+import type { MemoryHit, MemorySource } from "@/lib/db/memory-search";
 import { formatTimestampMs } from "@/lib/utils";
 import type { SessionType } from "@/types/vinxa";
 
@@ -26,7 +26,7 @@ interface SemanticSearchPanelProps {
   sessions: SessionOption[];
   initialQuery?: string;
   initialSessionId?: string;
-  initialResults?: VectorSearchHit[];
+  initialResults?: MemoryHit[];
 }
 
 export function SemanticSearchPanel({
@@ -39,7 +39,8 @@ export function SemanticSearchPanel({
   const [sessionId, setSessionId] = useState(initialSessionId);
   const [sessionType, setSessionType] = useState<"" | SessionType>("");
   const [speaker, setSpeaker] = useState("");
-  const [results, setResults] = useState<VectorSearchHit[]>(initialResults);
+  const [results, setResults] = useState<MemoryHit[]>(initialResults);
+  const [source, setSource] = useState<MemorySource>("all");
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(Boolean(initialQuery.trim()));
   const [error, setError] = useState<string | null>(null);
@@ -53,14 +54,14 @@ export function SemanticSearchPanel({
     setSearched(true);
 
     try {
-      const params = new URLSearchParams({ q: trimmed });
+      const params = new URLSearchParams({ q: trimmed, source });
       if (sessionId) params.set("sessionId", sessionId);
       if (sessionType) params.set("type", sessionType);
-      if (speaker.trim()) params.set("speaker", speaker.trim());
+      if (source !== "chats" && speaker.trim()) params.set("speaker", speaker.trim());
 
       const res = await fetch(`/api/search?${params.toString()}`);
       const data = (await res.json()) as {
-        results?: VectorSearchHit[];
+        results?: MemoryHit[];
         error?: string;
       };
 
@@ -89,8 +90,7 @@ export function SemanticSearchPanel({
           Semantic Search
         </CardTitle>
         <CardDescription>
-          Search by meaning across transcripts, decisions, and action items
-          (powered by pgvector).
+          Search your chat history, transcripts, decisions, and action items.
         </CardDescription>
       </CardHeader>
 
@@ -113,6 +113,13 @@ export function SemanticSearchPanel({
           </div>
 
           <div className="grid gap-2 sm:grid-cols-3">
+            <select aria-label="Search sources" value={source}
+              onChange={(e) => setSource(e.target.value as MemorySource)}
+              className="h-9 rounded-lg border border-zinc-700 bg-zinc-950 px-2 text-xs">
+              <option value="all">Meetings and chats</option>
+              <option value="meetings">Meetings only</option>
+              <option value="chats">Chats only</option>
+            </select>
             <div className="flex items-center gap-1.5">
               <Filter className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
               <select
@@ -146,6 +153,7 @@ export function SemanticSearchPanel({
 
             <Input
               value={speaker}
+              disabled={source === "chats"}
               onChange={(e) => setSpeaker(e.target.value)}
               placeholder="Filter by speaker (optional)"
               className="h-9 text-xs"
@@ -165,15 +173,21 @@ export function SemanticSearchPanel({
           </p>
         ) : loading ? (
           <p className="py-8 text-center text-sm text-zinc-400">
-            Searching pgvector index...
+            Searching your memory...
           </p>
         ) : results.length === 0 ? (
           <p className="py-8 text-center text-sm text-zinc-400">
-            No matching meeting segments found.
+            No matching records found.
           </p>
         ) : (
           <div className="space-y-2.5">
             {results.map((hit) => {
+              if (hit.kind === "CHAT") return (
+                <details key={`chat-${hit.id}`} className="rounded-lg border border-zinc-800 p-3.5 text-sm">
+                  <summary className="cursor-pointer">Chat · {hit.sessionTitle} · {hit.role === "USER" ? "You" : "Assistant"}: {hit.text.slice(0, 100)}</summary>
+                  <p className="mt-2 whitespace-pre-wrap">{hit.text}</p>
+                </details>
+              );
               const targetSegment = hit.segmentIds?.[0] ?? "";
               const href = `/sessions/${hit.sessionId}?${
                 targetSegment ? `segment=${encodeURIComponent(targetSegment)}&` : ""
@@ -201,7 +215,6 @@ export function SemanticSearchPanel({
                       <span className="font-mono">
                         {formatTimestampMs(hit.startMs)}
                       </span>
-                      <span>{Math.round(hit.score * 100)}%</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </div>
                   </div>
